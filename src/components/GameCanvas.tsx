@@ -1421,8 +1421,21 @@ export default function GameCanvas({
   };
 
   // Trigger Crash explosion and GameOver state after small delay
+  // Admin-Cheats über das HUB-Panel
+  useEffect(() => {
+    const net = (window as any).NXS_NET;
+    if (!net || !net.addCheat) return;
+    const playing = () => stateRef.current.gameState === 'playing' && !stateRef.current.isPaused;
+    try {
+      net.addCheat({ name: 'Unverwundbar (keine Online-Rekorde)', type: 'toggle', run: (v: boolean) => { (window as any).__nxsGod = !!v; if (v) (window as any).__nxsCheated = true; } });
+      net.addCheat({ name: 'Höhe auffüllen', type: 'button', when: playing, run: () => { const st = stateRef.current; st.altitude = Math.max(st.altitude, 400); st.playerVy = 0; (window as any).__nxsCheated = true; } });
+      net.addCheat({ name: 'Hindernisse entfernen', type: 'button', when: playing, run: () => { obstaclesRef.current = []; (window as any).__nxsCheated = true; } });
+    } catch (e) { console.warn('NXS cheats', e); }
+  }, []);
+
   const triggerCrash = (crashX: number, crashY: number, obstacleColor: string) => {
     const state = stateRef.current;
+    if ((window as any).__nxsGod && stateRef.current.gameState === 'playing') return;
     state.gameState = 'gameover'; // freeze updates
 
     // Giant screen shake!

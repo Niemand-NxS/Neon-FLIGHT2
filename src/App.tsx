@@ -140,6 +140,17 @@ export default function App() {
     }, 1000);
   };
 
+  // Admin-Cheats über das HUB-Panel
+  useEffect(() => {
+    const net = (window as any).NXS_NET;
+    if (!net || !net.addCheat) return;
+    try {
+      net.addCheat({ name: '+1000 Energizer', type: 'button', run: () => {
+        setEnergizerBalance((prev) => { const next = prev + 1000; localStorage.setItem('endless_runner_energizer_balance', String(next)); return next; });
+      } });
+    } catch (e) { console.warn('NXS cheats', e); }
+  }, []);
+
   // Finalize run and credit earned Energizers
   const finalizeRun = () => {
     const earned = Math.floor(score / 10);
